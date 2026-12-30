@@ -62,9 +62,7 @@ class SerialPortService extends EventEmitter {
      */
     async initialize() {
         if (this.forceMock) {
-            console.log('Force mock serial enabled. Falling back to Mock Simulation Mode.');
-            this.setupMockPort();
-            return;
+            throw new Error('Mock serial mode is disabled.');
         }
 
         let portPath = this.configPath;
@@ -72,9 +70,7 @@ class SerialPortService extends EventEmitter {
             console.log('Attempting to auto-detect potentiostat serial port...');
             portPath = await this.autoDetectPort();
             if (!portPath) {
-                console.warn('No physical serial device detected. Falling back to Mock Simulation Mode.');
-                this.setupMockPort();
-                return;
+                throw new Error('No physical serial device detected.');
             }
         }
 
@@ -98,12 +94,11 @@ class SerialPortService extends EventEmitter {
                 this.emit('disconnected');
             });
 
-            return new Promise((resolve) => {
+            return new Promise((resolve, reject) => {
                 this.port.open((err) => {
                     if (err) {
-                        console.error(`Failed to open serial port on path ${portPath}: ${err.message}. Falling back to Mock Simulation.`);
-                        this.setupMockPort();
-                        resolve();
+                        console.error(`Failed to open serial port on path ${portPath}: ${err.message}`);
+                        reject(err);
                     } else {
                         console.log(`Serial port connection established successfully on ${portPath}`);
                         this.isConnected = true;
@@ -115,14 +110,12 @@ class SerialPortService extends EventEmitter {
                 });
             });
         } catch (err) {
-            console.error(`Failed to construct SerialPort for path ${portPath}: ${err.message}. Falling back to Mock Simulation.`);
-            this.setupMockPort();
+            console.error(`Failed to construct SerialPort for path ${portPath}: ${err.message}`);
+            throw err;
         }
     }
 
-    /**
-     * Fallback to mock simulation if no hardware is present
-     */
+    /*
     setupMockPort() {
         console.log('Initializing Simulated Mock Serial Device...');
         this.port = new MockSerialPort();
@@ -133,6 +126,7 @@ class SerialPortService extends EventEmitter {
             this.emit('connected');
         });
     }
+    */
 
     /**
      * Setup delimiter-based parser to read data line-by-line
@@ -189,12 +183,13 @@ class SerialPortService extends EventEmitter {
     }
 }
 
+/*
 class MockSerialPort extends EventEmitter {
     constructor() {
         super();
         this.isOpen = true;
         this.scanInterval = null;
-        this.ocpInterval = null;
+        this.ocpInterval = null;MockSerialPort
         this.state = {
             running: false,
             collect: true
@@ -451,5 +446,6 @@ class MockSerialPort extends EventEmitter {
         if (callback) callback(null);
     }
 }
+*/
 // Export singleton
 module.exports = new SerialPortService();
