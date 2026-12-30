@@ -271,52 +271,56 @@ io.on('connection', (socket) => {
 
 // Stream serial packets to the browser clients
 serialPortService.on('data', (text) => {
-    try {
-        fs.appendFile(logFile, `${new Date().toISOString()} ${text}\n`, (err) => {
-            if (err) {
-                console.error('Failed to write serial log:', err.message);
-            }
-        });
-
-        console.log("Received serial data:", text);
-        const data = JSON.parse(text);
-        switch (data.status) {
-            case "start":
-                state.running = true;
-                state.collect = true;
-                console.log("[Experiment Status]: Running");
-                expData.curr = [];
-                expData.dac = [];
-                expData.volt = [];
-                expData.RunningDate = new Date().getTime();
-                io.emit("status", { "status": "Running" });
-                break;
-            case "stop":
-                state.running = false;
-                state.collect = false;
-                console.log("[Experiment Status]: Idle");
-                io.emit("status", { "status": "Idle" });
-                break;
-            default:
-                break;
-        }
-        
-        if (state.collect) {
-            io.emit("data", data);
-            if (data.dac !== undefined) expData.dac.push(data.dac);
-            if (data.volt !== undefined) expData.volt.push(data.volt);
-            if (data.curr !== undefined) expData.curr.push(data.curr);
-        } else {
-            io.emit("ocp", data);
-            state.collect = false;
-        }
-    } catch (err) {
-        // if (process.env.DEBUG === true) {
-        //     console.error(`"${text}":[Serial Parsing Error]: Failed to parse incoming string `, err);
-        // }
-        // else console.error(`[Serial Parsing Error]: Failed to parse incoming string "${text}":`, err.message);
-    }
+    console.log("Received serial data:", text);
 });
+// serialPortService.on('data', (text) => {
+//     try {
+        
+//         fs.appendFile(logFile, `${new Date().toISOString()} ${text}\n`, (err) => {
+//             if (err) {
+//                 console.error('Failed to write serial log:', err.message);
+//             }
+//         });
+
+//         console.log("Received serial data:", text);
+//         const data = JSON.parse(text);
+//         switch (data.status) {
+//             case "start":
+//                 state.running = true;
+//                 state.collect = true;
+//                 console.log("[Experiment Status]: Running");
+//                 expData.curr = [];
+//                 expData.dac = [];
+//                 expData.volt = [];
+//                 expData.RunningDate = new Date().getTime();
+//                 io.emit("status", { "status": "Running" });
+//                 break;
+//             case "stop":
+//                 state.running = false;
+//                 state.collect = false;
+//                 console.log("[Experiment Status]: Idle");
+//                 io.emit("status", { "status": "Idle" });
+//                 break;
+//             default:
+//                 break;
+//         }
+        
+//         if (state.collect) {
+//             io.emit("data", data);
+//             if (data.dac !== undefined) expData.dac.push(data.dac);
+//             if (data.volt !== undefined) expData.volt.push(data.volt);
+//             if (data.curr !== undefined) expData.curr.push(data.curr);
+//         } else {
+//             io.emit("ocp", data);
+//             state.collect = false;
+//         }
+//     } catch (err) {
+//         // if (process.env.DEBUG === true) {
+//         //     console.error(`"${text}":[Serial Parsing Error]: Failed to parse incoming string `, err);
+//         // }
+//         // else console.error(`[Serial Parsing Error]: Failed to parse incoming string "${text}":`, err.message);
+//     }
+// });
 
 // Helper handlers for serial parameterization
 async function settingHandler(body) {

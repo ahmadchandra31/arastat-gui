@@ -84,7 +84,7 @@ class SerialPortService extends EventEmitter {
             this.port = new SerialPort({
                 path: portPath,
                 baudRate: this.configBaudRate,
-                autoOpen: false
+                autoOpen: false,
             });
 
             this.port.on('error', (err) => {

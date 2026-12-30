@@ -626,6 +626,32 @@ $(document).ready(() => {
             })
         }});
 
+        $("#setVshift").click((e) => {
+            e.preventDefault();
+            const val = parseFloat($("#Vshift").val());
+            if (isNaN(val)) {
+                alert("Please enter a valid OCP offset value (mV).");
+            } else {
+                $.ajax({
+                    url: '/setVshift',
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify({ "Vshift": val }),
+                    dataType: 'json',
+                    success: function(response) {
+                        console.log('OCP offset updated on server:', response);
+                        Vshift = val;
+                        localStorage.setItem('Vshift', Vshift);
+                        alert("OCP offset updated to: " + Vshift + " mV");
+                    },
+                    error: function(xhr, status, error) {
+                        console.error('Failed to update OCP offset on server:', error);
+                        alert("Error updating OCP offset");
+                    }
+                })
+            }
+        });
+
     const getNames = () => {
         $.ajax({
             url: '/getNames',
